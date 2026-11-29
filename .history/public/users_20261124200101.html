@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Usuarios - Parcial 2</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="card page-users">
+    <h1>CRUD Usuarios</h1>
+    <p id="who" style="text-align:center;color:#94a3b8;margin-bottom:1rem;"></p>
+    <div class="toolbar">
+      <button type="button" id="btnReload">Recargar</button>
+      <button type="button" class="secondary" id="btnLogout">Cerrar sesión</button>
+    </div>
+
+    <h2 style="font-size:1rem;margin:1rem 0 .5rem;">Nuevo / Editar</h2>
+    <form id="userForm">
+      <input type="hidden" id="userId" />
+      <label>Nombre</label>
+      <input type="text" id="name" required />
+      <label>Email</label>
+      <input type="email" id="email" required />
+      <label>Password (solo crear)</label>
+      <input type="password" id="password" />
+      <label>Rol</label>
+      <select id="role">
+        <option value="user">user</option>
+        <option value="admin">admin</option>
+      </select>
+      <button type="submit">Guardar</button>
+      <button type="button" class="secondary" id="btnClear">Limpiar</button>
+    </form>
+    <div class="msg" id="msg"></div>
+
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Nombre</th><th>Email</th><th>Rol</th><th>Acciones</th></tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <script>
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+    if (!token) window.location.href = '/';
+
+    document.getElementById('who').textContent = user
+      ? `Sesión: ${user.name} (${user.email})`
+      : '';
+
+    const headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + token
+    };
+
+    const msg = document.getElementById('msg');
+    const tbody = document.getElementById('tbody');
+
+    async function loadUsers() {
+      const res = await fetch('/api/users', { headers });
+      if (res.status === 401) {
+        localStorage.clear();
+        window.location.href = '/';
+        return;
+      }
+      const data = await res.json();
+      tbody.innerHTML = '';
+      (data.data || []).forEach(u => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${u.id}</td>
+          <td>${u.name}</td>
+          <td>${u.email}</td>
+          <td>${u.role}</td>
+          <td>
+            <button type="button" data-edit="${u.id}">Editar</button>
+            <button type="button" class="danger" data-del="${u.id}">Borrar</button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById('userForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('userId').value;
+      const body = {
+        name: document.getElementById('name').value,
+        email: document.getElementById('email').value,
+        role: document.getElementById('role').value
+      };
+      let res;
+      if (id) {
+        res = await fetch('/api/users/' + id, {
+          method: 'PUT', headers, body: JSON.stringify(body)
+        });
+      } else {
+        body.password = document.getElementById('password').value;
+        if (!body.password) {
+          msg.textContent = 'Password requerido al crear';
+          msg.className = 'msg error';
+          return;
+        }
+        res = await fetch('/api/users', {
+          method: 'POST', headers, body: JSON.stringify(body)
+        });
+      }
+      const data = await res.json();
+      if (data.statusCode >= 400) {
+        msg.textContent = data.data?.mensaje || 'Error';
+        msg.className = 'msg error';
+        return;
+      }
+      msg.textContent = 'Guardado';
+      msg.className = 'msg ok';
+      document.getElementById('userForm').reset();
+      document.getElementById('userId').value = '';
+      loadUsers();
+    });
+
+    tbody.addEventListener('click', async (e) => {
+      const editId = e.target.getAttribute('data-edit');
+      const delId = e.target.getAttribute('data-del');
+      if (editId) {
+        const res = await fetch('/api/users/' + editId, { headers });
+        const data = await res.json();
+        const u = data.data;
+        document.getElementById('userId').value = u.id;
+        document.getElementById('name').value = u.name;
+        document.getElementById('email').value = u.email;
+        document.getElementById('role').value = u.role;
+        document.getElementById('password').value = '';
+      }
+      if (delId) {
+        if (!confirm('¿Eliminar usuario ' + delId + '?')) return;
+        await fetch('/api/users/' + delId, { method: 'DELETE', headers });
+        loadUsers();
+      }
+    });
+
+    document.getElementById('btnReload').onclick = loadUsers;
+    document.getElementById('btnLogout').onclick = () => {
+      localStorage.clear();
+      window.location.href = '/';
+    };
+    document.getElementById('btnClear').onclick = () => {
+      document.getElementById('userForm').reset();
+      document.getElementById('userId').value = '';
+    };
+
+    loadUsers();
+  </script>
+</body>
+</html>

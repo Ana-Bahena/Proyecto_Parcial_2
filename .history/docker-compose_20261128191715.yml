@@ -1,0 +1,51 @@
+services:
+  app:
+    build: .
+    container_name: parcial2-app
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - JWT_SECRET=parcial2-secreto-muy-seguro-2026
+      - NODE_ENV=production
+    volumes:
+      - app-db:/app/db
+    restart: unless-stopped
+    depends_on:
+      - openobserve
+
+  openobserve:
+    image: public.ecr.aws/zinclabs/openobserve:latest
+    container_name: parcial2-openobserve
+    ports:
+      - "5080:5080"
+    environment:
+      - ZO_ROOT_USER_EMAIL=admin@parcial2.com
+      - ZO_ROOT_USER_PASSWORD=Admin123!
+      - ZO_DATA_DIR=/data
+    volumes:
+      - oo-data:/data
+    restart: unless-stopped
+
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: parcial2-node-exporter
+    ports:
+      - "9100:9100"
+    pid: host
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - "--path.procfs=/host/proc"
+      - "--path.sysfs=/host/sys"
+      - "--path.rootfs=/rootfs"
+      - "--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)"
+    restart: unless-stopped
+
+volumes:
+  app-db:
+  oo-data:
+
+  
