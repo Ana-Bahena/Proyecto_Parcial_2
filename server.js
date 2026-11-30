@@ -1,4 +1,6 @@
+require('./tracing');
 require('dotenv').config();
+const { sendLog } = require('./logger');
 const express = require('express');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
@@ -32,6 +34,7 @@ function authMiddleware(req, res, next) {
 async function startServer() {
   await initDatabase();
   const db = getDb();
+  await sendLog('info', 'Servidor iniciado', { port: PORT });
 
   // HEALTH
   app.get('/api/health', (req, res) => {
@@ -63,9 +66,13 @@ async function startServer() {
       db.run('INSERT INTO users (name, email, password) VALUES (?, ?, ?)', [name, email, hash]);
       saveDatabase();
       const id = db.exec('SELECT last_insert_rowid()')[0].values[0][0];
+
+      sendLog('info', 'Usuario registrado', { email });
+
       res.status(201).json(response(201, { id, name, email }));
     } catch (err) {
-      res.status(500).json(response(500, { mensaje: err.message }));
+        sendLog('error', 'Error en registro', { error: err.message });
+        res.status(500).json(response(500, { mensaje: err.message }));
     }
   });
 
@@ -96,6 +103,7 @@ async function startServer() {
         JWT_SECRET,
         { expiresIn: '8h' }
       );
+      sendLog('info', 'Login exitoso', { email: user.email });
 
       res.json(response(200, {
         token,
