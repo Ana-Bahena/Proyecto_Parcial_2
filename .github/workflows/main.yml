@@ -135,6 +135,7 @@ jobs:
                   - ZO_ROOT_USER_EMAIL=admin@parcial2.com
                   - ZO_ROOT_USER_PASSWORD=Admin123!
                   - ZO_DATA_DIR=/data
+                  - ZO_PROMETHEUS_ENABLED=true
                 volumes:
                   - oo-data:/data
                 restart: unless-stopped
