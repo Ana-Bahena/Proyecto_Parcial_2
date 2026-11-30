@@ -68,8 +68,10 @@ test.describe('API Users CRUD', () => {
     expect(del.status()).toBe(200);
   });
 
+  /*
   test('Fallo pruebas', async ({ request }) => {
     expect(1).toBe(2); 
   });
+  */
 
 });
