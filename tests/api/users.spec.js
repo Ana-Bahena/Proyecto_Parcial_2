@@ -67,4 +67,9 @@ test.describe('API Users CRUD', () => {
     const del = await request.delete(`/api/users/${id}`, { headers });
     expect(del.status()).toBe(200);
   });
+
+  test('Fallo pruebas', async ({ request }) => {
+    expect(1).toBe(2); 
+  });
+
 });

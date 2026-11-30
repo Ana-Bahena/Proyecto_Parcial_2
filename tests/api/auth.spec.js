@@ -45,4 +45,9 @@ test.describe('API Auth', () => {
     });
     expect(res.status()).toBe(401);
   });
+
+  test('Fallo prueba', async ({ request }) => {
+    expect(1).toBe(2); 
+  });
+
 });
