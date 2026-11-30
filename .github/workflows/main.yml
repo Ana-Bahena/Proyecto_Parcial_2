@@ -111,6 +111,8 @@ jobs:
             mkdir -p ~/proyecto-parcial-2
             cd ~/proyecto-parcial-2
 
+            rm -f ~/proyecto-parcial-2/docker-compose.yml
+
             # Guardar docker-compose si no existe (primera vez)
             if [ ! -f docker-compose.yml ]; then
               cat > docker-compose.yml << 'COMPOSE'
@@ -124,6 +126,10 @@ jobs:
                   - PORT=3000
                   - JWT_SECRET=parcial2-secreto-muy-seguro-2026
                   - NODE_ENV=production
+                  - OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://openobserve:5080/api/default/v1/traces
+                  - OTEL_EXPORTER_OTLP_METRICS_ENDPOINT=http://openobserve:5080/api/default/v1/metrics
+                  - OTEL_AUTH=Basic YWRtaW5AcGFyY2lhbDIuY29tOkFkbWluMTIzIQ==
+                  - OO_LOGS_URL=http://openobserve:5080/api/default/_json
                 volumes:
                   - app-db:/app/db
                 restart: unless-stopped
