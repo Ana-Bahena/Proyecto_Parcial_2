@@ -37,7 +37,6 @@ async function startServer() {
   await sendLog('info', 'Servidor iniciado', { port: PORT });
 
   // HEALTH
-  /*
   app.get('/api/health', (req, res) => {
     res.json(response(200, {
       status: 'ok',
@@ -46,11 +45,12 @@ async function startServer() {
       timestamp: new Date().toISOString()
     }));
   });
-  */
 
+  /*
   app.get('/api/health', (req, res) => {
-  res.status(500).json({ statusCode: 500, data: { status: 'error', message: 'Fallo intencional' } });
-});
+    res.status(500).json({ statusCode: 500, data: { status: 'error', message: 'Fallo intencional' } });
+ });
+ */
 
   // REGISTER
   app.post('/api/auth/register', async (req, res) => {

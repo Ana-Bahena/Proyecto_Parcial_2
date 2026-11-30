@@ -3,8 +3,8 @@ const { test, expect } = require('@playwright/test');
 test.describe('Frontend Login / Register', () => {
   test('página de login carga', async ({ page }) => {
     await page.goto('/');
-    //await expect(page.locator('h1')).toContainText('Iniciar sesión');
-    await expect(page.locator('h1')).toContainText('Bienvenido al sistema');
+    await expect(page.locator('h1')).toContainText('Iniciar sesión');
+    //await expect(page.locator('h1')).toContainText('Bienvenido al sistema');
     await expect(page.locator('#email')).toBeVisible();
     await expect(page.locator('#password')).toBeVisible();
   });
