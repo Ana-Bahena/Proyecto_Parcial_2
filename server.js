@@ -103,7 +103,7 @@ async function startServer() {
         JWT_SECRET,
         { expiresIn: '8h' }
       );
-      sendLog('info', 'Login exitoso', { email: user.email });
+      sendLog('info', 'Login exitoso', { email: req.body.email });
 
       res.json(response(200, {
         token,

@@ -52,20 +52,10 @@ jobs:
         if: always()
         run: |
           STATUS="${{ job.status }}"
-          curl -s -X POST "http://100.58.91.25:5080/api/default/_json" \
+          curl -s -X POST "http://100.58.91.25:5080/api/default/pipeline/_json" \
             -H "Authorization: Basic YWRtaW5AcGFyY2lhbDIuY29tOkFkbWluMTIzIQ==" \
             -H "Content-Type: application/json" \
-            -d "{
-              \"stream\": \"pipeline\",
-              \"logs\": [{
-                \"timestamp\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",
-                \"status\": \"$STATUS\",
-                \"commit\": \"${{ github.sha }}\",
-                \"branch\": \"${{ github.ref_name }}\",
-                \"actor\": \"${{ github.actor }}\",
-                \"event\": \"test\"
-              }]
-            }"
+            -d "[{\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"status\":\"$STATUS\",\"commit\":\"${{ github.sha }}\",\"branch\":\"${{ github.ref_name }}\",\"actor\":\"${{ github.actor }}\",\"event\":\"test\"}]"
 
   build-and-push:
     name: Build & Push Docker Image
@@ -183,17 +173,7 @@ jobs:
         if: always()
         run: |
           STATUS="${{ job.status }}"
-          curl -s -X POST "http://100.58.91.25:5080/api/default/_json" \
+          curl -s -X POST "http://100.58.91.25:5080/api/default/pipeline/_json" \
             -H "Authorization: Basic YWRtaW5AcGFyY2lhbDIuY29tOkFkbWluMTIzIQ==" \
             -H "Content-Type: application/json" \
-            -d "{
-              \"stream\": \"pipeline\",
-              \"logs\": [{
-                \"timestamp\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",
-                \"status\": \"$STATUS\",
-                \"commit\": \"${{ github.sha }}\",
-                \"branch\": \"${{ github.ref_name }}\",
-                \"actor\": \"${{ github.actor }}\",
-                \"event\": \"deploy\"
-              }]
-            }"
+            -d "[{\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"status\":\"$STATUS\",\"commit\":\"${{ github.sha }}\",\"branch\":\"${{ github.ref_name }}\",\"actor\":\"${{ github.actor }}\",\"event\":\"deploy\"}]"

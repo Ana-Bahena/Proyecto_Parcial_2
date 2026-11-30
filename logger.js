@@ -1,30 +1,28 @@
-const axios = require('axios');
+const fetch = require('node-fetch'); // o usa axios si prefieres
 
 async function sendLog(level, message, extra = {}) {
-  try {
-    const payload = {
-      stream: 'app_logs',
-      logs: [{
-        timestamp: new Date().toISOString(),
-        level,
-        message,
-        service: 'proyecto-parcial-2',
-        ...extra,
-      }],
-    };
+  const url = process.env.OO_LOGS_URL || 'http://openobserve:5080/api/default/_json';
+  const auth = process.env.OTEL_AUTH || 'Basic YWRtaW5AcGFyY2lhbDIuY29tOkFkbWluMTIzIQ==';
 
-    await axios.post(
-      process.env.OO_LOGS_URL || 'http://openobserve:5080/api/default/_json',
-      payload,
-      {
-        headers: {
-          Authorization: process.env.OTEL_AUTH || 'Basic YWRtaW5AcGFyY2lhbDIuY29tOkFkbWluMTIzIQ==',
-          'Content-Type': 'application/json',
-        },
-        timeout: 3000,
-      }
-    );
+  try {
+    await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Authorization': auth,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        stream: 'app',
+        logs: [{
+          timestamp: new Date().toISOString(),
+          level,
+          message,
+          ...extra,
+        }],
+      }),
+    });
   } catch (err) {
+    console.error('Error enviando log:', err.message);
   }
 }
 
