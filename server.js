@@ -16,6 +16,48 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Middleware para registrar cada petición
+app.use((req, res, next) => {
+  const start = Date.now();
+  
+  res.on('finish', () => {
+    const duration = Date.now() - start;
+    
+    sendLog('info', 'Petición HTTP', {
+      method: req.method,
+      endpoint: req.path,
+      statusCode: res.statusCode,
+      duration_ms: duration,
+      timestamp: new Date().toISOString(),
+      source: 'backend',           // puedes cambiarlo a 'frontend' si aplica
+      userAgent: req.get('user-agent') || 'unknown'
+    });
+
+    // Métrica de latencia
+    const metricsUrl = process.env.OO_METRICS_URL || 'http://openobserve:5080/api/default/ingest/metrics/_json';
+    const auth = process.env.OTEL_AUTH || 'Basic YWRtaW5AcGFyY2lhbDIuY29tOkFkbWluMTIzIQ==';
+
+    fetch(metricsUrl, {
+      method: 'POST',
+      headers: {
+        'Authorization': auth,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify([{
+        __name__: 'http_request_duration_ms',
+        __type__: 'histogram',
+        endpoint: req.path,
+        method: req.method,
+        statusCode: String(res.statusCode),
+        _timestamp: Date.now(),
+        value: duration
+      }])
+    }).catch(() => {});
+  });
+
+  next();
+});
+
 const response = (statusCode, data) => ({ statusCode, data });
 
 function authMiddleware(req, res, next) {
