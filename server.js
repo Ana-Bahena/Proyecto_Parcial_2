@@ -19,19 +19,20 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Middleware para registrar cada petición
 app.use((req, res, next) => {
   const start = Date.now();
-  
+
   res.on('finish', () => {
     const duration = Date.now() - start;
-    
+
     sendLog('info', 'Petición HTTP', {
       method: req.method,
       endpoint: req.path,
       statusCode: res.statusCode,
       duration_ms: duration,
       timestamp: new Date().toISOString(),
-      source: 'backend',           // puedes cambiarlo a 'frontend' si aplica
-      userAgent: req.get('user-agent') || 'unknown'
+      source: 'backend'
     });
+  });
+
 
     // Métrica de latencia
     const metricsUrl = process.env.OO_METRICS_URL || 'http://openobserve:5080/api/default/ingest/metrics/_json';
@@ -56,7 +57,7 @@ app.use((req, res, next) => {
   });
 
   next();
-});
+;
 
 const response = (statusCode, data) => ({ statusCode, data });
 

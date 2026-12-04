@@ -52,22 +52,23 @@ jobs:
         if: always()
         run: |
           STATUS="${{ job.status }}"
+          EVENT="test"
+          JOB_NAME="Playwright Tests"
           ERROR_MSG=""
-          if [ "$STATUS" != "success" ]; then
-            ERROR_MSG="Job failed"
+          DETAILS=""
+
+          if [ "$STATUS" = "success" ]; then
+            MESSAGE="Pruebas exitosas"
+            DETAILS="Todas las pruebas de Playwright (frontend y backend) pasaron correctamente"
+          else
+            MESSAGE="Pruebas fallidas"
+            DETAILS="Una o más pruebas de Playwright fallaron. Revisa el artifact playwright-report para ver el error exacto"
           fi
 
           curl -s -X POST "http://98.93.61.190:5080/api/default/pipeline/_json" \
             -H "Authorization: Basic YWRtaW5AcGFyY2lhbDIuY29tOkFkbWluMTIzIQ==" \
             -H "Content-Type: application/json" \
-            -d "[{\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"status\":\"$STATUS\",\"commit\":\"${{ github.sha }}\",\"branch\":\"${{ github.ref_name }}\",\"actor\":\"${{ github.actor }}\",\"event\":\"deploy\",\"message\":\"$ERROR_MSG\"}]"
-        #run: |
-         # STATUS="${{ job.status }}"
-         # curl -s -X POST "http://98.93.61.190:5080/api/default/pipeline/_json" \
-           # -H "Authorization: Basic YWRtaW5AcGFyY2lhbDIuY29tOkFkbWluMTIzIQ==" \
-           # -H "Content-Type: application/json" \
-           # -d "[{\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"status\":\"$STATUS\",\"commit\":\"${{ github.sha }}\",\"branch\":\"${{ github.ref_name }}\",\"actor\":\"${{ github.actor }}\",\"event\":\"test\"}]"
-        
+            -d "[{\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"status\":\"$STATUS\",\"commit\":\"${{ github.sha }}\",\"branch\":\"${{ github.ref_name }}\",\"actor\":\"${{ github.actor }}\",\"event\":\"$EVENT\",\"job\":\"$JOB\",\"message\":\"$MESSAGE\",\"details\":\"$DETAILS\",\"test_type\":\"Playwright E2E\"}]"
 
   build-and-push:
     name: Build & Push Docker Image
@@ -186,7 +187,20 @@ jobs:
         if: always()
         run: |
           STATUS="${{ job.status }}"
+          EVENT="deploy"
+          JOB_NAME="Deploy to AWS EC2"
+          MESSAGE=""
+          DETAILS=""
+
+          if [ "$STATUS" = "success" ]; then
+            MESSAGE="Despliegue exitoso"
+            DETAILS="La nueva imagen se descargó y el contenedor se reinició correctamente en la EC2"
+          else
+            MESSAGE="Despliegue fallido"
+            DETAILS="Falló la conexión SSH o el comando docker compose. Revisa los logs de Actions"
+          fi
+
           curl -s -X POST "http://98.93.61.190:5080/api/default/pipeline/_json" \
             -H "Authorization: Basic YWRtaW5AcGFyY2lhbDIuY29tOkFkbWluMTIzIQ==" \
             -H "Content-Type: application/json" \
-            -d "[{\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"status\":\"$STATUS\",\"commit\":\"${{ github.sha }}\",\"branch\":\"${{ github.ref_name }}\",\"actor\":\"${{ github.actor }}\",\"event\":\"deploy\"}]"
+            -d "[{\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"status\":\"$STATUS\",\"commit\":\"${{ github.sha }}\",\"branch\":\"${{ github.ref_name }}\",\"actor\":\"${{ github.actor }}\",\"event\":\"$EVENT\",\"job\":\"$JOB\",\"message\":\"$MESSAGE\",\"details\":\"$DETAILS\"}]"
