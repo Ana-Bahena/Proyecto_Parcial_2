@@ -16,13 +16,14 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Middleware para registrar cada petición
+// Middleware para registrar cada petición/
 app.use((req, res, next) => {
   const start = Date.now();
 
   res.on('finish', () => {
     const duration = Date.now() - start;
 
+    // Log estructurado
     sendLog('info', 'Petición HTTP', {
       method: req.method,
       endpoint: req.path,
@@ -31,8 +32,6 @@ app.use((req, res, next) => {
       timestamp: new Date().toISOString(),
       source: 'backend'
     });
-  });
-
 
     // Métrica de latencia
     const metricsUrl = process.env.OO_METRICS_URL || 'http://openobserve:5080/api/default/ingest/metrics/_json';
@@ -57,7 +56,7 @@ app.use((req, res, next) => {
   });
 
   next();
-;
+});
 
 const response = (statusCode, data) => ({ statusCode, data });
 
